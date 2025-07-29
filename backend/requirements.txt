@@ -1,0 +1,9 @@
+Django
+djangorestframework
+django-cors-headers
+psycopg2-binary
+redis
+dj-database-url
+dj-redis-url
+djangorestframework-simplejwt
+reportlab
