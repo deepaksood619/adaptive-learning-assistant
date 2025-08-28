@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { TextField, Button, Container, Typography, Box, MenuItem, Select, InputLabel, FormControl } from '@mui/material';
+import { TextField, Button, Container, Typography, Box, MenuItem, Select, InputLabel, FormControl, SelectChangeEvent } from '@mui/material';
 
 interface Quiz {
   id?: number;
@@ -24,14 +24,7 @@ const QuizForm: React.FC = () => {
   });
   const [lessons, setLessons] = useState<Lesson[]>([]);
 
-  useEffect(() => {
-    fetchLessons();
-    if (id) {
-      fetchQuiz();
-    }
-  }, [id]);
-
-  const fetchLessons = async () => {
+  const fetchLessons = useCallback(async () => {
     try {
       const response = await fetch('http://localhost:8000/api/lessons/lessons/', {
         headers: {
@@ -47,9 +40,9 @@ const QuizForm: React.FC = () => {
     } catch (error) {
       console.error('Error fetching lessons:', error);
     }
-  };
+  }, []);
 
-  const fetchQuiz = async () => {
+  const fetchQuiz = useCallback(async () => {
     try {
       const response = await fetch(`http://localhost:8000/api/quizzes/quizzes/${id}/`, {
         headers: {
@@ -65,9 +58,24 @@ const QuizForm: React.FC = () => {
     } catch (error) {
       console.error('Error fetching quiz:', error);
     }
+  }, [id]);
+
+  useEffect(() => {
+    fetchLessons();
+    if (id) {
+      fetchQuiz();
+    }
+  }, [id, fetchLessons, fetchQuiz]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setQuiz((prevQuiz) => ({
+      ...prevQuiz,
+      [name as string]: value,
+    }));
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | { name?: string; value: unknown }>) => {
+  const handleSelectChange = (e: SelectChangeEvent<number>) => {
     const { name, value } = e.target;
     setQuiz((prevQuiz) => ({
       ...prevQuiz,
@@ -136,7 +144,7 @@ const QuizForm: React.FC = () => {
               name="lesson"
               value={quiz.lesson || ''}
               label="Lesson (Optional)"
-              onChange={handleChange}
+              onChange={handleSelectChange}
             >
               <MenuItem value=""><em>None</em></MenuItem>
               {lessons.map((lesson) => (

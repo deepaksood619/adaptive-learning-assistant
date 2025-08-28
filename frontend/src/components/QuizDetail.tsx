@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Container, Typography, Box, Button, List, ListItem, ListItemText, IconButton, Paper } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
@@ -31,11 +31,7 @@ const QuizDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
 
-  useEffect(() => {
-    fetchQuizDetail();
-  }, [id]);
-
-  const fetchQuizDetail = async () => {
+  const fetchQuizDetail = useCallback(async () => {
     try {
       const response = await fetch(`http://localhost:8000/api/quizzes/quizzes/${id}/`, {
         headers: {
@@ -51,7 +47,11 @@ const QuizDetail: React.FC = () => {
     } catch (error) {
       console.error('Error fetching quiz details:', error);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchQuizDetail();
+  }, [fetchQuizDetail]);
 
   const handleDeleteQuestion = async (questionId: number) => {
     try {

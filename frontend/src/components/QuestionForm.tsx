@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { TextField, Button, Container, Typography, Box, FormControl, InputLabel, Select, MenuItem, Checkbox, FormControlLabel, IconButton } from '@mui/material';
+import { TextField, Button, Container, Typography, Box, FormControl, InputLabel, Select, MenuItem, Checkbox, FormControlLabel, IconButton, SelectChangeEvent } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 
@@ -55,7 +55,15 @@ const QuestionForm: React.FC = () => {
     }
   }, [questionId]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | { name?: string; value: unknown }>) => {
+  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setQuestion((prevQuestion) => ({
+      ...prevQuestion,
+      [name as string]: value,
+    }));
+  };
+
+  const handleSelectChange = (e: SelectChangeEvent) => {
     const { name, value } = e.target;
     setQuestion((prevQuestion) => ({
       ...prevQuestion,
@@ -130,7 +138,7 @@ const QuestionForm: React.FC = () => {
             multiline
             rows={3}
             value={question.text}
-            onChange={handleChange}
+            onChange={handleTextChange}
           />
           <FormControl fullWidth margin="normal">
             <InputLabel id="question-type-label">Question Type</InputLabel>
@@ -140,7 +148,7 @@ const QuestionForm: React.FC = () => {
               name="question_type"
               value={question.question_type}
               label="Question Type"
-              onChange={handleChange}
+              onChange={handleSelectChange}
             >
               <MenuItem value="MC">Multiple Choice</MenuItem>
               <MenuItem value="TF">True/False</MenuItem>
@@ -156,7 +164,7 @@ const QuestionForm: React.FC = () => {
               name="difficulty"
               value={question.difficulty}
               label="Difficulty"
-              onChange={handleChange}
+              onChange={handleSelectChange}
             >
               <MenuItem value="Easy">Easy</MenuItem>
               <MenuItem value="Medium">Medium</MenuItem>
@@ -170,7 +178,7 @@ const QuestionForm: React.FC = () => {
             label="Learning Objective"
             name="learning_objective"
             value={question.learning_objective}
-            onChange={handleChange}
+            onChange={handleTextChange}
           />
 
           <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>Answers</Typography>

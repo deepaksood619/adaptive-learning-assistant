@@ -24,7 +24,7 @@ services:
       - backend
 
   db:
-    image: postgres:13
+    image: postgres:latest
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     environment:
@@ -33,7 +33,7 @@ services:
       - POSTGRES_DB=db
 
   cache:
-    image: redis:6.2
+    image: redis:latest
 
 volumes:
   postgres_data:
